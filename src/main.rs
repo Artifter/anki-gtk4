@@ -1,11 +1,12 @@
 use std::{cell::RefCell, path::PathBuf, rc::Rc, time::Instant};
 
 use anki::{
+    card::CardId,
     collection::{Collection, CollectionBuilder},
     decks::DeckId,
     scheduler::{
         answering::{CardAnswer, Rating},
-        queue::QueuedCard,
+        states::SchedulingStates,
     },
     timestamp::TimestampMillis,
 };
@@ -15,8 +16,15 @@ use webkit::prelude::*;
 struct State {
     col: Collection,
     media_uri: String,
-    current: Option<QueuedCard>,
+    current: Option<Current>,
     shown_at: Instant,
+}
+
+/// The card being reviewed (Anki keeps its QueuedCard type private).
+#[derive(Clone)]
+struct Current {
+    id: CardId,
+    states: SchedulingStates,
 }
 
 type Shared = Rc<RefCell<State>>;
@@ -99,6 +107,7 @@ fn build_ui(app: &gtk::Application) {
                     web.load_html("<h2 style='text-align:center;font-family:sans-serif'>Congratulations! Deck finished.</h2>", None);
                 }
                 Some(qc) => {
+                    let qc = Current { id: qc.card.id(), states: qc.states };
                     let html = render(&mut st.col, &qc, false);
                     web.load_html(&html, Some(&st.media_uri.clone()));
                     st.current = Some(qc);
@@ -135,7 +144,7 @@ fn build_ui(app: &gtk::Application) {
                 };
                 let ms = st.shown_at.elapsed().as_millis().min(u32::MAX as u128) as u32;
                 let mut ans = CardAnswer {
-                    card_id: qc.card.id(),
+                    card_id: qc.id,
                     current_state: qc.states.current,
                     new_state,
                     rating,
@@ -190,8 +199,8 @@ fn build_ui(app: &gtk::Application) {
 }
 
 /// Render a card via Anki's own template engine and wrap it in a page.
-fn render(col: &mut Collection, qc: &QueuedCard, answer: bool) -> String {
-    let out = match col.render_existing_card(qc.card.id(), false, false) {
+fn render(col: &mut Collection, qc: &Current, answer: bool) -> String {
+    let out = match col.render_existing_card(qc.id, false, false) {
         Ok(o) => o,
         Err(e) => return format!("<pre>render error: {e:?}</pre>"),
     };

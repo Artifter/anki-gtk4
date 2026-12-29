@@ -1,6 +1,8 @@
 # anki-gtk: review-only Anki client (GTK4 + Rust)
 
-Uses Anki's own Rust core (`rslib`) directly; only the UI is new.
+Uses Anki's own Rust core (release 26.11) (`rslib`) directly; only the UI is new.
+
+**Linux only.** WebKitGTK, which shows the cards, isn't available on macOS.
 
 ## Build deps (Fedora / Debian names)
 - gtk4-devel / libgtk-4-dev
@@ -23,3 +25,9 @@ keys (Space/Enter, 1-4), and review logging.
 - undo: `col.undo()`
 - due counts in the deck list: `col.deck_tree(Some(TimestampSecs::now()))`
 - interval labels on the buttons: `col.describe_next_states(&qc.states)`
+
+## Build notes
+- `.cargo/config.toml` sets `DESCRIPTORS_BIN`, because rslib's default path to the
+  generated protobuf descriptors breaks with newer cargo build-dir layouts.
+- `tokio` with `full` features is listed explicitly: rslib needs features that only
+  its own workspace enables.

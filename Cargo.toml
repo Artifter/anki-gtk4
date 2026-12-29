@@ -5,7 +5,9 @@ edition = "2021"
 
 [dependencies]
 # Anki's Rust core is not on crates.io; pin a release tag.
-anki = { git = "https://github.com/ankitects/anki", tag = "25.02" }
+anki = { git = "https://github.com/ankitects/anki", tag = "26.11" }
 gtk = { package = "gtk4", version = "0.9" }
 webkit = { package = "webkit6", version = "0.4" }
 anyhow = "1"
+# rslib relies on tokio features its own workspace enables.
+tokio = { version = "1", features = ["full"] }

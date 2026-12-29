@@ -1,0 +1,4 @@
+[env]
+# Anki's build scripts find the generated protobuf descriptors via this path.
+# Their default relative path breaks with newer cargo build-dir layouts.
+DESCRIPTORS_BIN = { value = "target/anki_descriptors.bin", relative = true }

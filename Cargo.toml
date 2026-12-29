@@ -1,0 +1,11 @@
+[package]
+name = "anki-gtk"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# Anki's Rust core is not on crates.io; pin a release tag.
+anki = { git = "https://github.com/ankitects/anki", tag = "25.02" }
+gtk = { package = "gtk4", version = "0.9" }
+webkit = { package = "webkit6", version = "0.4" }
+anyhow = "1"
